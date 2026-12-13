@@ -17,6 +17,10 @@ const eslintConfig = defineConfig([
     "generated/**",
     "src/prisma/schema.d.ts",
     "src/prisma/schema.json",
+    ".agents/**",
+    ".claude/**",
+    ".cursor/**",
+    ".devin/**",
   ]),
 ]);
 
