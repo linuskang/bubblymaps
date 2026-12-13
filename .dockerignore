@@ -1,0 +1,17 @@
+.git
+.github
+.next
+.vercel
+node_modules
+coverage
+dist
+out
+migrations
+generated
+.env
+.env.*
+*.tsbuildinfo
+next-env.d.ts
+README.md
+prisma-8.md
+.DS_Store

@@ -1,10 +1,10 @@
 import { createTRPCRouter } from "@/trpc/init";
 
 // Routers
-import { helloRouter } from "@/trpc/routers/hello";
+import { bubblerRouter } from "@/trpc/routers/bubblers";
 
 export const appRouter = createTRPCRouter({
-  helloworld: helloRouter,
+  bubbler: bubblerRouter,
 });
 
 export type AppRouter = typeof appRouter;

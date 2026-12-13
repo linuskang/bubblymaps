@@ -1,0 +1,22 @@
+services:
+  app:
+    image: ghcr.io/linusdotmy/bubblymaps:latest
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      PORT: ${APP_PORT:-3000}
+      DATABASE_URL: ${DATABASE_URL}
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - bubblymaps:/var/lib/postgresql/data
+
+volumes:
+  bubblymaps:

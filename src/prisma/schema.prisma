@@ -1,21 +1,22 @@
 // use prisma-8
 
-model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
-}
+model Bubbler {
+  id Int @id @default(autoincrement())
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+  name String
+  createdAt DateTime @default(now()) @onCreate(now())
+  updatedAt DateTime @default(now()) @onCreate(now()) @onUpdate(now())
+
+  lat Float
+  lng Float
+
+  addedBy String
+
+  image String?
+  description String?
+  maintainer String?
+  region String?
+  amenities String[]
+
+  approved Boolean @default(false)
 }

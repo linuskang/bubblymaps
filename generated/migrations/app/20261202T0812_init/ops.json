@@ -1,0 +1,68 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Bubbler",
+    "label": "Create table \"Bubbler\"",
+    "summary": "Creates table \"Bubbler\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Bubbler"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Bubbler\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Bubbler\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Bubbler\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Bubbler\"",
+        "sql": "CREATE TABLE \"public\".\"Bubbler\" (\n  \"addedBy\" text NOT NULL,\n  \"amenities\" text[] NOT NULL,\n  \"approved\" bool DEFAULT false NOT NULL,\n  \"description\" text,\n  \"id\" SERIAL NOT NULL,\n  \"image\" text,\n  \"lat\" float8 NOT NULL,\n  \"lng\" float8 NOT NULL,\n  \"maintainer\" text,\n  \"name\" text NOT NULL,\n  \"region\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Bubbler_amenities_elem_not_null_8aca8596\" CHECK (array_position(\"amenities\", NULL) IS NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Bubbler\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Bubbler\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Bubbler\""
+        }
+      }
+    ]
+  }
+]
