@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'c3af400e69214640a9b504eab7c65568842b3a84a0bc472c0f7d9d009b117358'>;
+  StorageHashBase<'2915503f02c1169d6379977d92ae0bb458f81919400e5996f2f5e66e45e270d4'>;
 export type ExecutionHash =
   ExecutionHashBase<'62c7fc0c75dfbd4c82635e70f82c81f8c9d177f8d32566a13433ed5cfa2939b8'>;
 export type ProfileHash =
@@ -441,7 +441,14 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Bubbler_approved_lat_lng_idx_a2c4aed8';
+                  readonly prefix: 'Bubbler_approved_lat_lng_idx';
+                  readonly columns: readonly ['approved', 'lat', 'lng'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [];
             };
           };

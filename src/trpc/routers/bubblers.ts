@@ -21,6 +21,7 @@ export const bubblerRouter = createTRPCRouter({
         startLng: z.number(),
         endLat: z.number(),
         endLng: z.number(),
+        showUnapproved: z.boolean().optional().default(false),
       }),
     )
     .query(async (opts) => {
@@ -29,14 +30,70 @@ export const bubblerRouter = createTRPCRouter({
       const minLng = Math.min(opts.input.startLng, opts.input.endLng);
       const maxLng = Math.max(opts.input.startLng, opts.input.endLng);
 
-      return await opts.ctx.db.orm.public.Bubbler.select("id", "lat", "lng")
-        .where({ approved: true })
+      let query = opts.ctx.db.orm.public.Bubbler.select(
+        "id",
+        "lat",
+        "lng",
+        "approved",
+      )
         .where((b) => b.lat.gte(minLat))
         .where((b) => b.lat.lte(maxLat))
         .where((b) => b.lng.gte(minLng))
-        .where((b) => b.lng.lte(maxLng))
-        .all();
+        .where((b) => b.lng.lte(maxLng));
+
+      if (!opts.input.showUnapproved) {
+        query = query.where({ approved: true });
+      }
+
+      return await query.all();
     }),
+
+  search: publicProcedure
+    .input(
+      z.object({
+        query: z.string(),
+        showUnapproved: z.boolean().optional().default(false),
+      }),
+    )
+    .query(async (opts) => {
+      let query = opts.ctx.db.orm.public.Bubbler.where((b) =>
+        b.name.ilike(`%${opts.input.query}%`),
+      );
+
+      if (!opts.input.showUnapproved) {
+        query = query.where({ approved: true });
+      }
+
+      return await query.limit(10).all();
+    }),
+
+  stats: publicProcedure.query(async (opts) => {
+    const [byApproval, byContributor] = await Promise.all([
+      opts.ctx.db.orm.public.Bubbler.groupBy("approved").aggregate((agg) => ({
+        count: agg.count(),
+      })),
+      opts.ctx.db.orm.public.Bubbler.groupBy("addedBy").aggregate((agg) => ({
+        count: agg.count(),
+      })),
+    ]);
+
+    let approvedBubblers = 0;
+    let unapprovedBubblers = 0;
+    for (const row of byApproval) {
+      if (row.approved) {
+        approvedBubblers = row.count;
+      } else {
+        unapprovedBubblers = row.count;
+      }
+    }
+
+    return {
+      totalBubblers: approvedBubblers + unapprovedBubblers,
+      approvedBubblers,
+      unapprovedBubblers,
+      contributors: byContributor.length,
+    };
+  }),
 });
 
 export type BubblerRouter = typeof bubblerRouter;

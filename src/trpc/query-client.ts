@@ -13,7 +13,7 @@ export function createQueryClient() {
       dehydrate: {
         shouldDehydrateQuery: (q) =>
           defaultShouldDehydrateQuery(q) || q.state.status === "pending",
-        shouldRedactErrors: (e) => {
+        shouldRedactErrors: () => {
           return false;
         },
 
